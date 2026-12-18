@@ -386,3 +386,78 @@ canvas {
   .sa-pinch::before { content: "·"; margin-right: 8px; }
   .sa-readout { bottom: calc(var(--bottom) + 1svh + 78px); }
 }
+
+.sa-hand, #hands {
+  position: absolute;
+  z-index: 5;
+  right: calc(var(--inset) + env(safe-area-inset-right));
+  top: calc(var(--inset) + env(safe-area-inset-top));
+}
+.sa-hand {
+  cursor: pointer;
+  width: auto;
+  padding: 0 16px;
+  gap: 9px;
+  font: 500 13px system-ui;
+}
+.sa-hand svg { color: var(--ember); width: 21px; height: 21px; }
+.sa-hand[aria-expanded=true] { border-color: var(--ember); }
+#hands, .sa-tracking {
+  background: #101116f5;
+  border: 1px solid #ffffff30;
+  box-shadow: 0 12px 44px #0009;
+  border-radius: 22px;
+}
+#hands {
+  top: calc(var(--inset) + env(safe-area-inset-top) + 54px);
+  width: min(320px, 100% - 32px);
+  padding: 20px;
+  max-height: calc(100% - 104px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  overflow: auto;
+  line-height: 1.45;
+}
+#hands strong { font-size: 18px; }
+#hands p, #hands small { color: var(--soft); }
+#hands label { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+#hands input { accent-color: var(--ember); }
+#hands small { display: block; margin: 6px 0 16px; }
+#hands button, .sa-tracking button {
+  border: none;
+  border-radius: 30px;
+  background: #ffc18d;
+  color: #150e08;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 16px;
+  cursor: pointer;
+}
+#hands button { width: 100%; }
+#hands output { display: block; color: var(--ember); }
+.sa-tracking {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--inset) + env(safe-area-inset-top));
+  right: calc(var(--inset) + env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px;
+  font-size: 12px;
+  border-radius: 32px;
+}
+.sa-tracking video { width: 48px; height: 44px; border-radius: 50%; object-fit: cover; transform: scaleX(-1); }
+@media (max-width: 650px), (max-height: 500px) {
+  .sa-hand { width: 46px; padding: 0; }
+  .sa-hand span { display: none; }
+}
+@media (max-width: 600px) and (min-height: 501px) {
+  .sa-tracking {
+    top: auto;
+    bottom: calc(var(--bottom) + 1svh + 76px);
+    right: 50%;
+    transform: translateX(50%);
+    white-space: nowrap;
+  }
+  .sa-tracking:not([hidden]) ~ .sa-bar .sa-hint,
+  .sa-tracking:not([hidden]) ~ .sa-readout { display: none; }
+}

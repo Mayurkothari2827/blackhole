@@ -241,12 +241,14 @@
   // Map camera rays to the sky, the bright rim and up to three disc crossings.
   // Cache the mapping until the camera, viewport or quality changes.
 
+  let navigationPixels = 100000;
+  let tracking = false;
   function project(low) {
     const rect = stage.getBoundingClientRect();
     const area = rect.width * rect.height;
     if (!area) return;
     // Reduce the number of rays during navigation, then refine on release.
-    const scale = low ? min(1.25, 700 / rect.width, sqrt(285000 / area)) : min(2.5, 2048 / rect.width, sqrt((rate > 1 && running ? 1500000 : 2870000) / area));
+    const scale = low ? min(1.25, 700 / rect.width, sqrt(navigationPixels / area)) : min(2.5, 2048 / rect.width, sqrt((tracking ? 650000 : rate > 1 && running ? 1000000 : 2870000) / area));
     resize(4 * max(1, round(rect.width * scale / 4)), 4 * max(1, round(rect.height * scale / 4)));
     const roll = .145 + .22 * sin(az);
     const framing = .199 + .092 * smooth(1, 1.85, height / width);
@@ -528,10 +530,19 @@
     if (!root.isConnected || !visible || document.hidden) return;
     let now = performance.now();
     advance(now);
-    if (dirty || lastPaint < 0 || running && now - lastPaint >= (rate === 1 ? 90 : 30)) {
+    glide(now);
+    if (dirty || lastPaint < 0 || running && now - lastPaint >= (rate === 1 ? 48 : 15)) {
       if (dirty) project(coarse);
       dirty = false;
       render();
+      // Tune only during navigation and avoid reallocating on every frame.
+      if (coarse && now > nextTune) {
+        const cost = performance.now() - now;
+        if (cost > 20 || cost < 9) {
+          navigationPixels = clamp(round(navigationPixels * 14 / max(cost,1)), 60000, 240000);
+        }
+        nextTune = now + 600;
+      }
       lastPaint = now;
     }
     if (running) request();
@@ -544,7 +555,7 @@
     clearTimeout(settle);
     if (quick) settle = setTimeout(() => {
       if (!fingers.size) refresh(false);
-    }, 150);
+    }, tracking ? 400 : 180);
   }
 
   function playState() {
@@ -694,6 +705,38 @@
       refresh(true);
     }
   }).observe(stage);
+
+  // Consume each hand displacement over several display frames, independent
+  // of the camera frame rate. Retain the remaining distance while paused.
+  let pan = 0, lift = 0, scaleDelta = 0, lastGlide = 0, nextTune = 0;
+  function glide(now) {
+    if (!pan && !lift && !scaleDelta) return;
+    const fraction = 1 - exp(-min(40, lastGlide ? now - lastGlide : 16) / 52);
+    lastGlide = now;
+    const dx = pan * fraction, dy = lift * fraction, dz = scaleDelta * fraction;
+    if (pan || lift) moveView(tilt - dy * 125, az - dx * TAU);
+    if (scaleDelta) magnify(zoom * exp(-dz * 3));
+    pan -= dx;
+    lift -= dy;
+    scaleDelta -= dz;
+    if (abs(pan) + abs(lift) + abs(scaleDelta) < .00055) {
+      pan = lift = scaleDelta = lastGlide = 0;
+    }
+  }
+  setupHands({
+    tracking(enabled) {
+      tracking = enabled;
+      pan = lift = scaleDelta = lastGlide = 0;
+      refresh(false);
+    },
+    orbit(dx, dy) { pan += dx; lift += dy; request(); },
+    zoomBy(dy) { scaleDelta += dy; request(); },
+    snap() {
+      speed.selectedIndex = (speed.selectedIndex + 1) % speed.options.length;
+      speed.dispatchEvent(new Event('change'));
+      feedback('Speed ' + rate + '×');
+    }
+  });
 
   // Prepare the ray table and textures before starting the render loop.
   playState();

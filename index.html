@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#020307">
   <title>Sagittarius A* · HD black hole simulation</title>
   <link rel="stylesheet" href="./styles.css">
+  <script defer src="./gestures.js"></script>
   <script defer src="./simulation.js"></script>
 </head>
 <body>
@@ -25,6 +26,22 @@
           <span class="sa-clock" role="timer" aria-label="Simulated elapsed time">00:00:00</span>
         </div>
       </header>
+      <button class="sa-hand sa-ctrl" type="button" aria-label="Hand controls" aria-expanded="false" aria-controls="hands" title="Hand controls">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 12V5a1.6 1.6 0 0 1 3.2 0v5M11.2 6V3a1.6 1.6 0 0 1 3.2 0v7M14.4 5a1.6 1.6 0 0 1 3.2 0v6M17.6 8a1.6 1.6 0 0 1 3.2 0v6a8 8 0 0 1-14.3 5L2 13a1.8 1.8 0 0 1 2.7-2.3L8 14v-2"/>
+        </svg>
+        <span>Hand controls</span>
+      </button>
+      <section id="hands" hidden aria-label="Hand controls">
+        <strong>Hand controls</strong>
+        <p>Move an open palm to orbit. Pinch thumb and index, then slide up or down to zoom.</p>
+        <p>Snap your fingers in view to step through speeds. A quick thumb and middle finger release works silently too.</p>
+        <label><input type="checkbox"> Use microphone for audible snaps</label>
+        <small>Processed on this device. No recording.</small>
+        <button type="button">Start camera</button>
+        <output></output>
+      </section>
+      <div class="sa-tracking" hidden><video muted playsinline></video><span></span><button type="button">Stop</button></div>
       <!-- Lucide icons are embedded for offline use. See LICENSE-icons.txt. -->
       <div class="sa-bar">
         <div class="sa-group">
